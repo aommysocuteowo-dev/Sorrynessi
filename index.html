@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>อ้อมรักเนสน้า🥺</title>
+    <style>
+        /* **************************************************** */
+        /* GLOBAL STYLES & FONTS */
+        /* **************************************************** */
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+        
+        :root {
+            --pink-light: #FFEBEE; /* ชมพูอ่อนสุด */
+            --pink-pastel: #F8BBD0; /* ชมพูพาสเทล */
+            --pink-accent: #E91E63; /* ชมพูเข้ม (หัวใจ/ปุ่ม) */
+            --text-color: #4A148C; /* ม่วงเข้ม */
+            --button-bg: #4CAF50; /* เขียว */
+            --button-hover: #388E3C;
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif; /* ฟอนต์น่ารักๆ */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-pastel) 100%);
+            color: var(--text-color);
+            user-select: none;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        #app-container {
+            width: 95vw;
+            max-width: 600px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* **************************************************** */
+        /* ANIMATION & CUSTOM ELEMENTS */
+        /* **************************************************** */
+        .heart-icon {
+            font-size: 8vw;
+            color: var(--pink-accent);
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Floating Hearts Animation */
+        .heart-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1; /* อยู่หลัง app-container */
+        }
+        .falling-heart {
+            position: absolute;
+            color: var(--pink-accent);
+            font-size: 20px;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); opacity: 0.7; }
+            100% { transform: translateY(100vh) translateX(5vw); opacity: 0.1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* **************************************************** */
+        /* BUTTONS */
+        /* **************************************************** */
+        .primary-button, .action-button {
+            padding: 15px 30px;
+            margin: 10px 10px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--pink-accent);
+            color: white;
+            font-size: 5vw;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s, transform 0.1s;
+            box-shadow: 0 4px #ad1457;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            display: inline-block;
+        }
+        .primary-button:active, .action-button:active {
+            box-shadow: 0 2px #ad1457;
+            transform: translateY(2px);
+        }
+        .secondary-button {
+             background-color: #FF7043;
+             box-shadow: 0 4px #bf360c;
+        }
+        .secondary-button:active {
+             box-shadow: 0 2px #bf360c;
+        }
+        .info-button {
+            background-color: #5C6BC0; /* สีน้ำเงินอ่อน */
+            box-shadow: 0 4px #3949AB;
+        }
+        .info-button:active {
+            box-shadow: 0 2px #3949AB;
+        }
+
+
+        /* ปุ่ม "ไม่" สำหรับหน้า Apology */
+        #btn-love-no {
+            font-size: 5vw; 
+            opacity: 1;
+        }
+        /* ปุ่ม "รัก" สำหรับหน้า Apology */
+        #btn-love-yes {
+            font-size: 5vw; 
+        }
+
+
+        /* **************************************************** */
+        /* SCREEN LAYOUTS */
+        /* **************************************************** */
+        .screen {
+            display: none;
+            flex: 1; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .screen-title {
+            font-size: 7vw;
+            font-weight: 900;
+            color: var(--pink-accent);
+            margin-bottom: 20px;
+        }
+        .dialogue-box {
+            background-color: #fce4ec;
+            border: 3px solid var(--pink-accent);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 4vw;
+            line-height: 1.6;
+            width: 90%;
+            text-align: left; 
+            margin: 10px auto;
+        }
+        .dialogue-box p {
+            margin: 5px 0;
+        }
+        #final-message-screen .dialogue-box {
+            text-align: justify; 
+        }
+
+        /* **************************************************** */
+        /* INFO SCREEN SPECIFIC */
+        /* **************************************************** */
+        .info-section {
+            background-color: #FFF3E0; /* ส้มอ่อนมาก */
+            border: 2px solid #FFCC80; /* ส้มอ่อน */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 4vw;
+            overflow-y: auto; /* ให้เลื่อนได้เฉพาะส่วนนี้บนมือถือ */
+            max-height: 30vh; /* จำกัดความสูง */
+        }
+        .info-section h3 {
+            color: #D84315; /* ส้มเข้ม */
+            border-bottom: 2px solid #FFAB40;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        .info-section ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+        .info-section li {
+            margin-bottom: 5px;
+        }
+        
+        /* **************************************************** */
+        /* GAME SPECIFIC */
+        /* **************************************************** */
+        #love-meter {
+            background-color: var(--pink-light);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 4vw;
+            border: 2px dashed var(--pink-accent);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #love-bar-fill {
+            height: 15px;
+            background-color: var(--pink-accent);
+            border-radius: 7px;
+            transition: width 0.5s;
+        }
+
+        /* Anniversary Display Style */
+        #anniversary-display {
+            font-size: 4vw; 
+            font-weight: 700; 
+            color: var(--text-color); 
+            margin-bottom: 15px; 
+            border: 2px solid var(--pink-pastel); 
+            padding: 10px; 
+            border-radius: 10px; 
+            background-color: var(--pink-light);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #anniversary-display p {
+            margin: 0;
+            text-align: center;
+        }
+        #duration-summary {
+            font-size: 5vw;
+            font-weight: 900;
+            color: #8E24AA; /* ม่วงเข้ม */
+            margin-bottom: 5px;
+        }
+        #duration-timer {
+            font-size: 4.5vw;
+            font-weight: 900;
+            color: var(--pink-accent);
+            margin-top: 5px;
+        }
+        #duration-timer .large-time {
+            font-size: 1.2em; /* เน้นตัวเลข */
+        }
+        #duration-timer span {
+            display: inline-block;
+            margin: 0 3px;
+        }
+
+
+        /* **************************************************** */
+        /* MEDIA QUERY: Desktop */
+        /* **************************************************** */
+        @media (min-width: 768px) {
+            .screen-title { font-size: 2.5em; }
+            .primary-button, .action-button { font-size: 1.3em; }
+            .dialogue-box { font-size: 1.1em; }
+            #love-meter { font-size: 1.2em; }
+            #anniversary-display { font-size: 1.2em; }
+            #duration-timer { font-size: 1.5em; }
+            #duration-summary { font-size: 1.5em; }
+            .info-section { font-size: 1.1em; max-height: none; } /* เอา max-height ออก */
+        }
+    </style>
+</head>
+<body>
+
+<div class="heart-container" id="heart-container"></div>
+
+<div id="app-container">
+
+    <div id="home-screen" class="screen" style="display: flex;"> 
+        <span class="heart-icon">💖</span>
+        <h1 class="screen-title">เค้ารักเธอที่สุดในโลก!🥺</h1>
+        
+        <div id="anniversary-display">
+            <p style="margin: 0;">วันครบรอบรัก: 24 มิถุนายน 2024</p>
+            <div id="duration-summary">
+                </div>
+            <p style="margin: 5px 0 0 0;">นับเวลาความสุข: (วัน ชั่วโมง นาที วินาที)</p>
+            <div id="duration-timer">
+                </div>
+        </div>
+
+        <p class="dialogue-box">
+            <p style="text-align: center;">ยินดีต้อนรับเข้าสู่โลกใบเล็กๆ ที่เค้าตั้งใจทำเพื่อเธอคนเดียวเลยนะ <span class="heart-icon" style="font-size: 1em;">🤍</span></p>
+        </p>
+        <div>
+            <button class="primary-button info-button" onclick="showScreen('about-screen')">ข้อมูลเบื้องต้น ℹ️</button>
+        </div>
+        <div>
+            <button class="primary-button" onclick="showScreen('rules-screen')">วิธีเล่น 📝</button>
+            <button class="primary-button" onclick="showScreen('apology-screen')">เล่นเลย ▶️</button>
+        </div>
+    </div>
+
+    <div id="about-screen" class="screen">
+        <h2 class="screen-title">ข้อมูลเบื้องต้นของเรา ℹ️</h2>
+
+        <div class="info-section">
+            <h3>ข้อมูล เนส (แฟนเค้าคนเดียว) 👤💖</h3>
+            <ul>
+                <li>**สรรพนามเรียกแฟน:** MY BABE</li>
+                <li>**ชื่อจริง/นามสกุล:** ธีนภัทร พวงมาลัย</li>
+                <li>**ชื่อเล่น:** เนส</li>
+                <li>**วันเกิด:** วันอาทิตย์ที่ 2 ตุลาคม พ.ศ. 2554 (ค.ศ. 2011)</li>
+                <li>**สถานศึกษา:** โรงเรียนเตรียมอุดมศึกษาพัฒนาการปทุมธานี (ม.2/1, รหัส 22264)</li>
+                <li>**ส่วนสูง/น้ำหนัก:** 166-167 ซม. / 46-47 กก.</li>
+                <li>**สิ่งที่ชอบ:** **นอน, เล่น, กิน,** เกม, โทรศัพท์, ของกิน, เงิน, โรบัค</li>
+                <li>**สิ่งที่เค้าต้องระวัง:** ไม่ชอบคนกวน, ไม่ชอบคนที่ทำให้ไม่มีความสุข</li>
+                <li>**นิสัย:** เฟรลลี่, ใจดี, แต่ชอบหัวร้อน 😠</li>
+                <li>**เพื่อนสนิท:** เก้า, ตะวัน</li>
+            </ul>
+        </div>
+
+        <div class="info-section" style="background-color: #E8F5E9; border-color: #A5D6A7;">
+            <h3 style="color: #2E7D32; border-color: #81C784;">ข้อมูล อ้อม/ออม (คนรักเนส) 👤💚</h3>
+            <ul>
+                <li>**สรรพนามเรียกแฟน:** BABE DOG</li>
+                <li>**ชื่อจริง/นามสกุล:** ปภาวรินทร์ สีม่วง</li>
+                <li>**ชื่อเล่น:** ออม, อ้อม</li>
+                <li>**วันเกิด:** วันอังคารที่ 26 กรกฎาคม พ.ศ. 2554 (ค.ศ. 2011)</li>
+                <li>**สถานศึกษา:** โรงเรียนเตรียมอุดมศึกษาพัฒนาการปทุมธานี (ม.2/7, รหัส 22525)</li>
+                <li>**สิ่งที่ชอบ:** **เล่น, กิน, คุย,** ช่อดอกไม้, ตุ๊กตาน่ารักๆ, กระเป๋าเงิน, ขนม</li>
+                <li>**สิ่งที่เค้าไม่ชอบ:** คณิต, แม่, ผัก 🥬</li>
+                <li>**นิสัย:** เฟรลลี่, ใจดี, แต่ปัญญาอ่อน 🤪</li>
+                <li>**ความสามารถพิเศษ:** เก่งคอม</li>
+                <li>**เพื่อนสนิท:** วาวา, กีต้า</li>
+            </ul>
+        </div>
+
+        <div class="info-section" style="background-color: #F3E5F5; border-color: #E1BEE7;">
+            <h3 style="color: #8E24AA; border-color: #BA68C8;">ข้อมูลรวมความรักของเรา ✨</h3>
+            <ul>
+                <li>**จุดเริ่มต้น:** เค้าชอบเธอ/จีบเธอก่อน, เค้าทักเธอก่อน</li>
+                <li>**วันครบรอบ:** 24 มิถุนายน 2567 (เวลาประมาณ 18:00-20:00 มั้ง)</li>
+                <li>**เจอกันครั้งแรก:** โรงอาหาร -> ห้องสมุด</li>
+                <li>**ความประทับใจแรก:** เธอชอบช่วยเหลือเล็กๆ น้อยๆ เช่น **เปิดประตูให้, จับตัวตอนล้ม, จักจี้, ลูบหัว, จับมือ**</li>
+                <li>**เหตุผลที่เค้าเลือกเธอ:** เธอเป็นคนใจดีถ้าตอนอารมณ์ดี, แฮปปี้ง่าย, **ชอบกอดเธอที่สุด (เธอตัวนุ่มๆ)**</li>
+                <li>**สิ่งที่เค้าชอบให้เธอทำ:** การดูแลเอาใจใส่เล็กๆ น้อยๆ เช่น **เปิดประตูให้, จับมือ, ลูบหัว, ช่วยหยิบของ, ถือของให้** แบบนี้ชอบที่สุดเลย!</li>
+                <li>**ที่เที่ยวแรกที่ไปด้วยกัน:** สวนสนุกตรงบ้านฟ้า</li>
+                <li>**สิ่งที่อยากทำกับเธอ:** อยากไปดูหนังด้วยกัน, อยากไปฟิวเจอร์ด้วยกัน, ไปถ่ายรูปคู่, ไปเที่ยว, ไปกิน ด้วยกันเราสองคน</li>
+                <li>**ผู้สนับสนุนความรัก:** เก้า (คนนำความรู้จัก), เปา (คนบอกให้จีบ)</li>
+                <li>**ของขวัญที่เธอให้ (5 ชิ้น):** แคร์แบ, เบบี้ทรี, สร้อยคอ (ขาดแล้ว), โมเดลเนซึโกะ, หนังยาง/กิ๊ฟติดผม</li>
+                <li>**ของขวัญที่เค้าให้ (3 ชิ้น + อื่นๆ):** ตุ๊กตาคิทสึเนะ, กิ๊ฟการ์ดโรบัค, กันดั้ม และเลี้ยงหนมเธอทุกวันน</li>
+            </ul>
+        </div>
+
+        <button class="primary-button info-button" onclick="showScreen('home-screen')">ย้อนกลับ 🔙</button>
+    </div>
+
+    <div id="rules-screen" class="screen">
+        <h2 class="screen-title">วิธีเล่น 📝</h2>
+        <div class="dialogue-box">
+            <p style="font-weight: 700;">
+                เว็ปนี้เค้าตั้งใจทำมากเพื่อเธอเลยนะ! 🥺💖 
+            </p>
+            <p>
+                มันเป็นเหมือนบันทึกความรู้สึก... เค้าอยากขอโทษและบอกรักเธอผ่านโค้ดนี้<br><br>
+                **ขั้นตอนที่ 1:** เธอจะต้องผ่านภารกิจขอคืนดีก่อน
+                <br>**ขั้นตอนที่ 2:** เข้าสู่เกม **"แฟนเค้า"** ที่จำลองสถานการณ์คู่รัก 
+            </p>
+            <p style="margin-top: 15px;">**เป้าหมาย:** ตอบสนองต่อการกระทำของเค้าให้คะแนนความรักเพิ่มขึ้นสูงสุด 20 คะแนน!</p>
+        </div>
+        <button class="primary-button" onclick="showScreen('home-screen')">ย้อนกลับ 🔙</button>
+    </div>
+
+    <div id="apology-screen" class="screen">
+        <h2 class="screen-title">ภารกิจขอคืนดี!</h2>
+        <p class="dialogue-box" style="text-align: center;">
+            เค้า: เธอ... รักเราไหมคร้าบ? 🥺
+        </p>
+        <div id="apology-buttons">
+            <button class="primary-button" id="btn-love-yes" onclick="handleLoveAnswer(true)">รัก 💖</button>
+            <button class="secondary-button" id="btn-love-no" onclick="handleLoveAnswer(false)">ไม่ 😭</button>
+        </div>
+    </div>
+    
+    <div id="apology-part2-screen" class="screen">
+         <div class="dialogue-box">
+            <p style="font-weight: 700; color: var(--pink-accent); text-align: center;">เค้า: กลับมาแฮปปี้เพื่อเค้าได้ไหม🥹🥹</p>
+            <p>
+                เค้าขอโทษน้า... อาจจะทำตัวแย่ **งอแง** ไปบ้าง **แย่ๆ ที่สุด** ชอบทำให้เธอ **หัวร้อนอารมณ์เสีย** เค้าไม่เคยตั้งใจจะทำให้เธอเสียใจเลยจริงๆ 
+                เค้ารักเธอมากที่สุดในโลกเลยนะ รักทุกอย่างที่เป็นเธอ รักรอยยิ้ม รักเวลาเธอทำหน้าตลกๆ รักแม้กระทั่งเวลาเธอทำเป็นงอน! 
+                เค้าแคร์ความรู้สึกเธอมากๆ เลยนะ เค้าขอให้เธอให้อภัยเค้าได้ไหม
+            </p>
+            <p style="margin-top: 15px; text-align: center;">
+                <img src="https://i.ibb.co/L5k6YhF/cute-couple.png" alt="การ์ตูนคู่รัก" style="width: 100px; height: auto;">
+                <br>
+                **เค้าตั้งใจทำลิ้งนี้เพื่อเธอคนเดียวเลยนะ นั่งเขียนโค้ดให้เธอเลยนะ🥺🤍**
+                <br>
+                ดีกันนะ 💖🥺
+            </p>
+        </div>
+        <div>
+            <button class="primary-button secondary-button" onclick="showScreen('game-start-screen')">เข้าใจแล้ว! 💖</button>
+        </div>
+    </div>
+
+    <div id="game-start-screen" class="screen">
+        <h2 class="screen-title">💖 ดีกันแล้ว!</h2>
+        <p class="dialogue-box" style="text-align: center;">
+            มาเล่นเกมกันต่อดีไหมครับ? มาจำลองสถานการณ์ที่เรามีความสุขกัน!
+        </p>
+        <div>
+            <button class="primary-button" onclick="startGame()">เล่นเกมต่อ! 🎮</button>
+            <button class="secondary-button" onclick="showScreen('home-screen')">จบเกม (กลับหน้าหลัก) 🏠</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen" style="justify-content: flex-start;">
+        <div id="love-meter">
+            ค่าความรักของเค้า: <span id="current-love-score">0</span> / 20
+            <div class="bar-wrapper" style="margin-top: 5px;">
+                <div id="love-bar-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <div class="dialogue-box" style="min-height: 100px;">
+             <p style="color: var(--pink-accent); font-weight: 700;">เค้า: <span id="question-text"></span></p>
+             <p id="action-feedback" style="margin-top: 10px; color: var(--button-hover);"></p>
+        </div>
+        
+        <div id="game-choices" style="width: 100%; display: flex; justify-content: space-around;">
+             </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2 class="screen-title" id="result-title"></h2>
+        <p class="dialogue-box" id="result-message"></p>
+        
+        <button class="primary-button secondary-button" onclick="showScreen('final-message-screen')">อ่านข้อความสุดท้าย 💌</button>
+    </div>
+
+    <div id="final-message-screen" class="screen">
+        <h2 class="screen-title">💖 สิ่งที่เค้าอยากบอกเธอ...</h2>
+        <div class="dialogue-box">
+            <p>
+                **เค้าหน่ะ รักเธอเท่าที่มิตสีริรักโอบาไนเลยแหละรู้ไหม** 🐍💖 <br>
+                เค้าตั้งใจทำเว้ปนี้ตั้งแต่ตอนเรียนแล้ว อยากจะส่งให้ตอนกลางคืน แต่ไม่รู้จะทันไหม ถ้าไม่ทันค่อยส่งให้ตอนเช้าพรุ่งนี้ เค้าตั้งใจทำเหมือนที่ตั้งใจรักเธอ
+            </p>
+            <p>
+                เค้าอยากให้พวกเรายุ้ด้วยกันตลอดไปเลยแหละ อยากให้พวกเราพ้นทุกปัญหาไปด้วยกัน ช่วยเหลือ รักกันมากๆ ต่อให้เจอปัญหาอะไรเราก้จะจับมือกัน และจะยุ้ด้วยกันนะ **สัญญานี้ จะยุ้ในใจเค้าไปเสมอ** เค้าเข้าใจดีว่ามีรักก้ต้องมีทรมาน เพราะงั้นผ่านไปด้วยกัน ถ้าคงจากกันจริงๆ เค้าคงจำไว้เสมอว่าครั้งนึงเค้าเคยรักเธอที่สุดเลยรู้ไหม
+            </p>
+            <p>
+                เค้าคงกินข้าวไม่ได้ นอนไม่หลับ อีกแล้วแน่ๆ ถ้าเป้นจริง เค้าคงนอนร้องไห้ทั้งวันแน่ๆ จะเอาอะไรกับรักแรกของเค้ากันละ เราก้แค่เด็กสองคนที่บังเอิญมาเจอกันและรักกันนี่หว่า หรืออยากให้เด็กสองคนนั้น มีอนาคตที่ดีต่อกันละ มันต้องดีน่าดูเลยสิ
+            </p>
+            <p>
+                อยากจะบอกว่ารัก อยากจะบอกว่าคิดถึงทุกครั้งที่เจอกันเลยแหละ เค้าจะยุ้ ในวันที่เธอทุกข์ และสุขตลอดเลยนะ และพร้อมจะซัพพอตทุกๆอย่างด้วยเลย
+            </p>
+            <p style="font-weight: 700; color: #cc0066; text-align: center;">
+                เค้ารู้ว่าเธอก้ล้าเหนื่อยใจในการกระทำของเค้าหลายครั้ง เธอมีน้ำตา เพราะเค้ามีดีแค่เกเรสร้างแต่ปัญหา งั้นไม่เป้นไรนะ เรานะผ่านไปด้วยกันใช่ไหม
+            </p>
+             <p style="font-weight: 900; text-align: center;">
+                **เค้ารักเธอตลอดนะ ขอบคุณที่อ่านจนจบ** 🥺🤍
+            </p>
+        </div>
+         <p style="font-size: 5vw; font-weight: 900; color: var(--text-color); margin-top: 30px;">
+            <span class="heart-icon" style="font-size: 1em;">🌟</span> **ฝันดีนะ เธอสุดที่รักของเค้า** <span class="heart-icon" style="font-size: 1em;">🌟</span>
+        </p>
+        <button class="primary-button" onclick="showScreen('home-screen')">กลับหน้าหลัก 🏠</button>
+    </div>
+
+
+</div>
+
+<script>
+    // **********************************************
+    // GLOBAL CONFIG
+    // **********************************************
+    const PINK_ACCENT_COLOR = '#E91E63'; 
+    // ตั้งค่าวันครบรอบเป็น วันที่ 24 มิถุนายน 2024 เวลา 18:00:00 
+    const ANNIVERSARY_START_DATE = new Date('2024-06-24T18:00:00'); 
+    let noCount = 0; 
+    let loveScore = 0;
+    let currentQuestionIndex = 0;
+    const maxScore = 20;
+    let durationInterval; // เก็บ ID สำหรับ clearInterval
+    const FEEDBACK_DELAY_MS = 2500; // หน่วงเวลา 2.5 วินาที สำหรับ Feedback
+
+    // **********************************************
+    // GAME DATA (ปรับสรรพนามใน Q/C ให้เป็น "เค้า" และ "เธอ")
+    // **********************************************
+    const gameQuestions = [
+        { q: "เค้าถามว่า เธอรักเค้าไหมคร้าบ? คำถามที่ง่ายที่สุดในโลกเลยนะ 🥺", 
+            c1: "รักสิ! รักมากๆ เป็นคำตอบที่เธอไม่เคยลังเลเลย (+1)", v1: 1, 
+            c2: "ตอนนี้ยังไม่แน่ใจ... ขอคิดดูก่อน (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอกอดเค้าแน่นๆ หน่อยได้ไหม? วันนี้เค้าเหนื่อยมากๆ เลย 🐻", 
+            c1: "แน่นอน! กอดแน่นๆ พักตรงนี้ได้เลยนะ (+1)", v1: 1, 
+            c2: "ตอนนี้ขอห่างๆ หน่อยนะ อากาศร้อน (-1)", v2: -1 },
+        { q: "เวลาเค้าเอามือมาจับมือเธอ เธอจะทำยังไง? เค้าอยากรู้ว่าเธอรู้สึกยังไง 👋", 
+            c1: "จับมือกลับแล้วลูบเบาๆ เป็นสัญญาณว่าเธออยู่ตรงนี้เสมอ (+1)", v1: 1, 
+            c2: "ดึงมือออกไปก่อน ไม่อยากแสดงออกที่สาธารณะ (-1)", v2: -1 },
+        { q: "เค้าหิวแล้ว... เลี้ยงหนมหน่อยได้ไหม? เค้าไม่ได้กินอะไรมาทั้งวันเลยนะ 🍪", 
+            c1: "แน่นอน! อยากกินอะไรเลือกเลย เราตามใจเค้าเสมอ (+1)", v1: 1, 
+            c2: "ซื้อเองสิ เราก็หิวเหมือนกัน (-1)", v2: -1 },
+        { q: "เค้าถามเรื่องในอดีตของเธอ เธอจะเล่าหมดไหม? เค้าแค่อยากรู้จักเธอมากขึ้นนะ 🤫", 
+            c1: "เล่าทุกเรื่องเลย! เค้าคือคนเดียวที่เราไว้ใจที่สุด (+1)", v1: 1, 
+            c2: "ไม่บอกหรอก มันเป็นเรื่องส่วนตัวของเรา (-1)", v2: -1 },
+        { q: "เค้าร้องไห้เพราะเรื่องเศร้า เธอจะทำยังไง? เค้าทำรู้สึกแย่มากๆ 😭", 
+            c1: "กอดแน่นๆ เช็ดน้ำตาให้ แล้วบอกว่า 'ไม่เป็นไรนะ มีเราอยู่ตรงนี้' (+1)", v1: 1, 
+            c2: "ปล่อยให้ร้องคนเดียวไปก่อน เดี๋ยวก็หายเอง (-1)", v2: -1 },
+        { q: "เค้าทำหน้ามุ่ย เพราะงอนเรื่องเล็กๆ น้อยๆ เธอจะทำยังไง? 😠", 
+            c1: "ง้อและบอกว่าน่ารักเวลาทำหน้ามุ่ย (+1)", v1: 1, 
+            c2: "เราจะงอนกลับบ้าง ให้รู้ว่าการงอนมันน่าเบื่อ (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอจุ๊บหน่อยได้ไหม? เค้าทำรู้สึกว่าห่างเหินกันไปหน่อยแล้วนะ 😘", 
+            c1: "จุ๊บเลยสิ! อยากจุ๊บเค้าใจจะขาดแล้ว (+1)", v1: 1, 
+            c2: "ไม่เอา วันนี้ปากเราเหม็น (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอทำลูบหัวหน่อยได้ไหม? เค้าทำรู้สึกเหมือนเป็นเด็กน้อยต้องการความอบอุ่น 🥰", 
+            c1: "ลูบเบาๆ ให้หายเหนื่อย และบอกว่า 'เก่งมาก' (+1)", v1: 1, 
+            c2: "ไม่ว่างกำลังเล่นเกมอยู่ (-1)", v2: -1 },
+        { q: "เค้าถามว่า วันนี้ที่เราอยู่ด้วยกันน่าเบื่อไหม? เค้ากังวลว่าเธอจะไม่สนุก 🥱", 
+            c1: "ไม่เบื่อเลย! ทุกวันกับเค้าดีที่สุดเสมอ (+1)", v1: 1, 
+            c2: "ก็เรื่อยๆ นะ ไม่มีอะไรน่าตื่นเต้น (-1)", v2: -1 },
+        { q: "เค้าทำพลาดเรื่องสำคัญในงาน เธอจะตำหนิไหม? เค้าขอโทษนะ 😥", 
+            c1: "ให้กำลังใจและช่วยแก้ไข ปลอบใจว่าทุกคนเคยพลาด (+1)", v1: 1, 
+            c2: "ตำหนิรุนแรงว่าทำไมถึงไม่รอบคอบ (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอชมว่าเค้าน่ารักทุกวันเลย 🥹", 
+            c1: "ชมทุกวันเลย! เพราะเค้าน่ารักจริงๆ (+1)", v1: 1, 
+            c2: "นานๆ ชมทีเดี๋ยวจะเหลิง (-1)", v2: -1 },
+        { q: "เค้าแต่งตัวแบบใหม่มาให้เธอทำดู เธอจะทำยังไง? 👗", 
+            c1: "ชมว่าสวยมาก และบอกว่าใส่ชุดไหนก็น่ารัก (+1)", v1: 1, 
+            c2: "บอกว่าชุดไม่เข้าเลย ดูแปลกๆ (-1)", v2: -1 },
+        { q: "เค้าวางแผนเที่ยวสุดสัปดาห์ไว้ เธอชอบไหม? เค้าเตรียมมาอย่างดีเลยนะ ✈️", 
+            c1: "ชอบมาก! ไปไหนไปกัน เราเชื่อในรสนิยมเค้า (+1)", v1: 1, 
+            c2: "ให้วางแผนใหม่ เราว่าที่นี่ไม่น่าสนใจ (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอทำโทรหาเราทุกคืนเลยได้ไหม? เค้าอยากได้ยินเสียงก่อนนอน 📞", 
+            c1: "แน่นอน! จะโทรหา คุยกันจนกว่าเค้าจะหลับไปเลย (+1)", v1: 1, 
+            c2: "ไม่สะดวกทุกคืน ต้องมีเวลาส่วนตัวบ้าง (-1)", v2: -1 }, 
+        { q: "เค้าอยากให้เธอทำบอกรักเราบ่อยๆ ได้ไหม? เค้าต้องการความมั่นใจ 🗣️", 
+            c1: "จะบอกทุกชั่วโมงเลย! ตราบเท่าที่เค้าต้องการ (+1)", v1: 1, 
+            c2: "ไม่ชอบพูด เดี๋ยวเค้าก็รู้เอง (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอทำถ่ายรูปคู่ด้วยกันบ่อยๆ เค้าอยากเก็บความทรงจำ 🤳", 
+            c1: "ถ่ายสิ! เราจะถ่ายทุกมุมที่เค้าอยากได้ (+1)", v1: 1, 
+            c2: "ไม่ชอบถ่ายรูป รำคาญ (-1)", v2: -1 },
+        { q: "เค้าอยากได้ดอกไม้จากเธอ 🌸", 
+            c1: "เดี๋ยวไปซื้อให้! อยากได้กี่ดอกบอกมาเลย (+1)", v1: 1, 
+            c2: "ไร้สาระ ดอกไม้ก็เหี่ยวเฉาไปเปล่าๆ (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอทำเล่นเกมกับเค้าด้วยนะ 🕹️", 
+            c1: "มาเล่นด้วยกัน! เราพร้อมทำทุกอย่างที่เค้าชอบ (+1)", v1: 1, 
+            c2: "ไม่เล่น เรามีเกมของเราอยู่แล้ว (-1)", v2: -1 },
+        { q: "เค้าอยากให้เธอทำฟังเรื่องที่เค้าคุยเยอะๆ เค้าเป็นคนชอบคุยจริงๆ นะ 🤫", 
+            c1: "ตั้งใจฟังอย่างดี และถามต่อเพื่อแสดงความสนใจ (+1)", v1: 1, 
+            c2: "ทำท่าเบื่อและบอกให้เค้าหยุดพูดได้แล้ว (-1)", v2: -1 }
+    ];
+    
+    // **********************************************
+    // ANIMATION HELPER
+    // **********************************************
+    function createFallingHeart() {
+        const container = document.getElementById('heart-container');
+        if (!container) return;
+
+        const heart = document.createElement('span');
+        heart.className = 'falling-heart';
+        heart.innerHTML = '💖'; // ใช้ 💖
+        
+        // ตำแหน่งเริ่มต้น (สุ่ม x)
+        const startX = Math.random() * 100; // 0% ถึง 100%
+        heart.style.left = `${startX}vw`;
+        
+        // สุ่มขนาดและความเร็ว
+        const size = Math.random() * 10 + 10; // 10px ถึง 20px
+        const duration = Math.random() * 8 + 6; // 6s ถึง 14s
+        heart.style.fontSize = `${size}px`;
+        heart.style.animationDuration = `${duration}s`;
+        
+        container.appendChild(heart);
+
+        // ลบหัวใจเมื่อจบ Animation เพื่อประหยัด Memory
+        heart.addEventListener('animationend', () => {
+            heart.remove();
+        });
+    }
+
+    function startHeartAnimation() {
+        // สร้างหัวใจทุก 500ms
+        setInterval(createFallingHeart, 500);
+    }
+    
+    // **********************************************
+    // SCREEN MANAGEMENT
+    // **********************************************
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.style.display = 'none';
+        });
+
+        const targetScreen = document.getElementById(screenId);
+        if (targetScreen) {
+             targetScreen.style.display = 'flex';
+        }
+        
+        // จัดการ Timer เมื่อเข้า/ออกจาก Home Screen
+        if (screenId === 'home-screen') {
+            startDurationTimer();
+        } else {
+            stopDurationTimer();
+        }
+
+        // Reset love size on entering apology screen
+        if (screenId === 'apology-screen') {
+            noCount = 0;
+            const btnYes = document.getElementById('btn-love-yes');
+            const btnNo = document.getElementById('btn-love-no');
+            if (btnYes && btnNo) {
+                btnYes.style.fontSize = '5vw';
+                btnNo.style.fontSize = '5vw';
+                btnNo.style.opacity = '1';
+                btnNo.style.pointerEvents = 'auto'; 
+            }
+        }
+    }
+
+    // **********************************************
+    // APOLOGY FLOW HANDLERS 
+    // **********************************************
+    function handleLoveAnswer(isLove) {
+        const btnYes = document.getElementById('btn-love-yes');
+        const btnNo = document.getElementById('btn-love-no');
+        const initialSize = 5; // 5vw
+
+        if (!btnYes || !btnNo) return;
+
+        if (isLove) {
+            // User clicks "รัก"
+            showScreen('apology-part2-screen');
+        } else {
+            // User clicks "ไม่"
+            noCount++;
+            
+            // ขยาย "รัก" และหด "ไม่"
+            const newYesSize = initialSize + (noCount * 2); // ขยาย 2vw ทุกครั้ง
+            const newNoSize = initialSize - (noCount * 2); // หด 2vw ทุกครั้ง
+            
+            btnYes.style.fontSize = `${newYesSize}vw`;
+            btnNo.style.fontSize = `${newNoSize}vw`;
+
+            // ซ่อนปุ่ม 'ไม่' เมื่อขนาดเล็กเกินไป
+            if (newNoSize <= 1) {
+                btnNo.style.opacity = '0'; // ทำให้จางหายไป
+                btnNo.style.pointerEvents = 'none'; // คลิกไม่ได้
+            }
+            
+            // ถ้ากด 'ไม่' ถึง 3 ครั้ง ให้ถือว่ายอมแพ้
+            if (noCount >= 3) {
+                setTimeout(() => {
+                    showScreen('apology-part2-screen'); 
+                }, 500);
+            }
+        }
+    }
+
+    // **********************************************
+    // DURATION CALCULATOR (คำนวณละเอียด)
+    // **********************************************
+    function formatTime(num) {
+        return num.toString().padStart(2, '0');
+    }
+
+    function calculateDurationAndDisplay() {
+        const durationTimerElement = document.getElementById('duration-timer');
+        const durationSummaryElement = document.getElementById('duration-summary');
+        if (!durationTimerElement || !durationSummaryElement) return;
+
+        try {
+            const now = new Date();
+            const start = ANNIVERSARY_START_DATE;
+
+            if (isNaN(start.getTime())) {
+                durationTimerElement.innerHTML = `<p style="color:red;">พบข้อผิดพลาดในการโหลดวันที่ 😥</p>`;
+                return;
+            }
+
+            let diffMs = now.getTime() - start.getTime();
+
+            // คำนวณส่วนประกอบย่อย
+            const msPerSecond = 1000;
+            const msPerMinute = 60 * msPerSecond;
+            const msPerHour = 60 * msPerMinute;
+            const msPerDay = 24 * msPerHour;
+
+            // --- 1. Summary (Years, Months, Weeks) ---
+
+            // คำนวณความแตกต่างแบบแม่นยำขึ้นสำหรับปีและเดือน (ใช้ Date object เพื่อจัดการเดือนที่มีจำนวนวันต่างกัน)
+            let dateDiff = new Date(diffMs);
+            // เนื่องจาก Date object จะนับจาก 1970 ดังนั้นเราต้องลบออก
+            let years = dateDiff.getUTCFullYear() - 1970;
+            let months = dateDiff.getUTCMonth();
+            let daysFromMonths = dateDiff.getUTCDate() - 1; // วันที่เหลือจากการคำนวณเดือน
+
+            // แปลงเดือนทั้งหมดเป็นตัวเลข
+            const totalMonths = (years * 12) + months;
+            
+            // คำนวณสัปดาห์จากวันที่เหลือหลังคำนวณปี/เดือน
+            const weeks = Math.floor(daysFromMonths / 7);
+            const remainingDaysForTimer = daysFromMonths % 7; 
+            
+            let summaryText = `คบกันมา ${years} ปี ${months} เดือน`;
+            if (years === 0 && months === 0) {
+                 summaryText = `คบกันมา ${daysFromMonths} วัน`;
+            } else if (years > 0) {
+                 summaryText = `คบกันมา ${years} ปี ${months} เดือน (รวม ${totalMonths} เดือน)`;
+            } else if (months > 0) {
+                 summaryText = `คบกันมา ${months} เดือน`;
+            }
+
+            durationSummaryElement.innerHTML = `
+                💖 ${summaryText} 💖
+            `;
+
+
+            // --- 2. Detailed Timer (Days, Hours, Minutes, Seconds) ---
+
+            // คำนวณเวลาที่เหลือหลังจากหัก ปี เดือน (ใช้ diffMs ที่เหลือจากการคำนวณวันทั้งหมด)
+            
+            // คำนวณจำนวนวันทั้งหมดที่ครบสมบูรณ์ (ไม่รวม เศษปี เศษเดือน)
+            let tempDate = new Date(start);
+            let totalDaysPassed = 0;
+            
+            // ใช้ลูปนับวันจนกว่าจะถึงปัจจุบัน
+            while (tempDate < now) {
+                tempDate.setDate(tempDate.getDate() + 1);
+                totalDaysPassed++;
+            }
+            // totalDaysPassed is slightly complicated due to time, so let's stick to the simpler ms calculation for the H:M:S part after the summary.
+
+            // คำนวณส่วน ชั่วโมง นาที วินาที จาก ms ที่เหลือ
+            const remainingTimeInCurrentDay = now.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate(), start.getHours(), start.getMinutes(), start.getSeconds()).getTime();
+            
+            const hours = Math.floor((diffMs % msPerDay) / msPerHour);
+            const minutes = Math.floor((diffMs % msPerHour) / msPerMinute);
+            const seconds = Math.floor((diffMs % msPerMinute) / msPerSecond);
+            
+            // คำนวณวันทั้งหมดที่ผ่านไป
+            const totalDays = Math.floor(diffMs / msPerDay);
+            
+            durationTimerElement.innerHTML = `
+                <span class="large-time">${totalDays}</span> วัน 
+                <span class="large-time">${formatTime(hours)}</span> ชม. 
+                <span class="large-time">${formatTime(minutes)}</span> น. 
+                <span class="large-time">${formatTime(seconds)}</span> วิ.
+            `;
+        } catch (e) {
+            durationTimerElement.innerHTML = `<p style="color:red;">พบข้อผิดพลาดในการคำนวณ 😥</p>`;
+            durationSummaryElement.textContent = `พบข้อผิดพลาด 😥`;
+            console.error("Error calculating duration:", e);
+        }
+    }
+    
+    function startDurationTimer() {
+        // Clear any existing interval before starting a new one
+        if (durationInterval) {
+            clearInterval(durationInterval);
+        }
+        calculateDurationAndDisplay(); // Call immediately
+        durationInterval = setInterval(calculateDurationAndDisplay, 1000); // Update every second
+    }
+
+    function stopDurationTimer() {
+        if (durationInterval) {
+            clearInterval(durationInterval);
+            durationInterval = null;
+        }
+    }
+
+
+    // **********************************************
+    // GAME FLOW MANAGEMENT
+    // **********************************************
+    function startGame() {
+        loveScore = 10; // เริ่มต้นที่คะแนนกลาง
+        currentQuestionIndex = 0;
+        showScreen('game-screen');
+        updateGameDisplay();
+        loadQuestion();
+    }
+
+    function updateGameDisplay() {
+        const scoreElement = document.getElementById('current-love-score');
+        const barFillElement = document.getElementById('love-bar-fill');
+        
+        if (scoreElement) scoreElement.textContent = loveScore;
+
+        if (barFillElement) {
+            const percentage = (loveScore / maxScore) * 100;
+            barFillElement.style.width = `${percentage}%`;
+            barFillElement.style.backgroundColor = percentage > 50 ? PINK_ACCENT_COLOR : 'orange';
+        }
+    }
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= gameQuestions.length) {
+            showResult();
+            return;
+        }
+
+        const q = gameQuestions[currentQuestionIndex];
+        const choicesContainer = document.getElementById('game-choices');
+        
+        document.getElementById('question-text').textContent = q.q;
+        document.getElementById('action-feedback').textContent = '';
+        choicesContainer.innerHTML = '';
+
+        // Clean up choice text before displaying (remove score part like (+1))
+        const cleanChoice1 = q.c1.replace(/\s\(\+\d\)/, '').replace(/\s\(-\d\)/, '');
+        const cleanChoice2 = q.c2.replace(/\s\(\+\d\)/, '').replace(/\s\(-\d\)/, '');
+        
+        // Create Button 1
+        const btn1 = document.createElement('button');
+        btn1.className = 'action-button';
+        btn1.textContent = cleanChoice1;
+        btn1.onclick = () => selectAnswer(q.v1, cleanChoice1, q.v1);
+        choicesContainer.appendChild(btn1);
+
+        // Create Button 2
+        const btn2 = document.createElement('button');
+        btn2.className = 'action-button secondary-button';
+        btn2.textContent = cleanChoice2;
+        btn2.onclick = () => selectAnswer(q.v2, cleanChoice2, q.v2);
+        choicesContainer.appendChild(btn2);
+    }
+
+    function selectAnswer(value, choiceText, score) {
+        loveScore = Math.max(0, Math.min(maxScore, loveScore + value));
+        
+        // **ปรับปรุง Feedback Message** (ลบคะแนนออกจากข้อความ แต่ยังแสดงผลลัพธ์)
+        const feedback = value > 0 ? 
+            `✅ เค้ายิ้มหวาน: "${choiceText}" การกระทำของเธอทำให้เค้าทำรู้สึกเป็นที่รักมากๆ เลยนะ` : 
+            `❌ เค้าทำหน้าเศร้า: "${choiceText}" เค้าทำแอบเสียใจนิดหน่อยนะ เธอควรใส่ใจเค้ามากกว่านี้สิ`;
+            
+        document.getElementById('action-feedback').textContent = feedback;
+        
+        updateGameDisplay();
+        
+        // **ปรับปรุง Delay** ให้เธออ่านทัน
+        setTimeout(() => {
+            currentQuestionIndex++;
+            loadQuestion();
+        }, FEEDBACK_DELAY_MS); 
+    }
+
+    function showResult() {
+        const title = document.getElementById('result-title');
+        const message = document.getElementById('result-message');
+        
+        let resultTitle = "";
+        let resultMsg = "";
+        
+        if (loveScore >= 18) {
+            // Happy Ending (18-20 คะแนน) - เน้นรักกันตลอดไป
+            resultTitle = "👑 Happy Ending: เค้าทำรักเธอที่สุดในจักรวาล! 💖";
+            resultMsg = "โอ้โห! เธอทำตอบคำถามได้อย่างสมบูรณ์แบบ! เค้าทำรู้สึกเหมือนเป็นเจ้าหญิงที่ได้รับความรักความเอาใจใส่จากอัศวินที่เก่งที่สุดในโลก! ทุกคำตอบ ทุกการกระทำของเธอแสดงให้เห็นว่าเธอใส่ใจเค้าในรายละเอียดเล็กๆ น้อยๆ และพร้อมจะให้ความสุขแก่เค้าอย่างแท้จริง \n\n'เค้าทำไม่เคยมีความสุขมากเท่านี้มาก่อนเลยนะ ขอบคุณที่ดูแลและรักเค้าทำอย่างดีที่สุด เรามาสร้างความสุขและความทรงจำที่ดีแบบนี้ **เราจะรักกันตลอดไปเลยนะ!**'" ;
+        } else if (loveScore >= 10) {
+            // Good Ending (10-17 คะแนน)
+            resultTitle = "😊 Good Ending: เค้าทำแฮปปี้! แต่ก็ทำแอบน้อยใจนิดๆ 🤍";
+            resultMsg = "เธอทำได้ดีมากๆ เลยนะ เค้าทำแฮปปี้กับเธอทำเกือบทั้งหมด แต่ก็มีบางครั้งที่เธอทำตอบคำถามได้ไม่ถูกใจเค้าทำเท่าไหร่ เค้าทำแอบคิดว่าเธอยังไม่ค่อยเข้าใจความต้องการเล็กๆ น้อยๆ ของเค้าทำในฐานะแฟนเท่าที่ควร\n\n'เค้าทำดีใจที่เราดีกันแล้วนะ แต่หลังจากนี้ เธอต้องพยายามเปิดใจและแสดงความรักให้ชัดเจนกว่านี้ได้ไหม? เค้าทำรอคอยการเปลี่ยนแปลงที่ดีขึ้นจากเธอทำเสมอนะ รักเธอทำ และเชื่อว่าเราจะดีกว่านี้ได้!'" ;
+        } else {
+            // Sad Ending (0-9 คะแนน) - เน้นให้กำลังใจและปรับปรุงไปด้วยกัน
+            resultTitle = "😢 Sad Ending: เค้าทำน้อยใจสุดๆ 💔";
+            resultMsg = "ฮือๆ... เค้าทำเสียใจนะ เธอทำไม่ค่อยใส่ใจความรู้สึกเค้าทำเลย หลายๆ ครั้งที่เธอทำเลือกคำตอบที่ทำใหเค้าทำรู้สึกว่าตัวเองไม่ได้มีความสำคัญมากพอในชีวิตเธอทำเลยจริงๆ เค้าทำไม่รู้ว่าเธอทำรักเค้าทำจริงๆ หรือเปล่า \n\n'เค้าทำรักเธอทำมากๆ นะ **มาให้กำลังใจเค้าทำหน่อยนะ** เค้าทำอยากให้เธอทำทำแบบนี้มากกว่านะ: **(1) สื่อสารความรู้สึกออกมาตรงๆ (2) ใช้เวลาอยู่กับเค้าทำให้มากกว่านี้ (3) เข้าใจความต้องการเล็กๆ น้อยๆ ของเค้าทำ** เราจะปรับไปด้วยกันนะ เค้าทำพร้อมจะรอเธอทำเสมอ!'" ;
+        }
+
+        title.textContent = resultTitle;
+        message.textContent = resultMsg;
+        showScreen('result-screen');
+    }
+
+    // **********************************************
+    // INITIALIZATION BLOCK
+    // **********************************************
+    document.addEventListener('DOMContentLoaded', () => {
+        // เริ่มต้นการแสดงผลที่ Home Screen และเริ่ม Timer
+        showScreen('home-screen'); 
+        // เริ่ม Animation หัวใจ
+        startHeartAnimation(); 
+    });
+
+</script>
+
+</body>
+</html>
